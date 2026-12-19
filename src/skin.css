@@ -1,1002 +1,202 @@
-/* ==========================================================================
-   DSH skin · QQ 2006 / 2007
-   Turns the DeepSeek Harness web UI into the classic Tencent QQ 2006/2007
-   desktop client: glossy blue title bars, sky-blue contact list, bevelled
-   buttons, hairline borders and SimSun 12px text.
+/* Paint the host's existing surfaces. Geometry, scrolling, visibility,
+   focus rings, and interactive content are owned by DSH. */
+@media (forced-colors: none) {
+  html[data-qq2006] body {
+    --qq-paper: #f5fafc;
+    --qq-silver: #d7e7ee;
+    --qq-sheet: #fffefa;
+    --qq-steel: #a0b9c8;
+    --qq-ink: #18384a;
+    --qq-muted: #486476;
+    --qq-teal: #12655d;
+    --qq-selected: #cbe8e3;
+    --qq-highlight: #fff;
+    --qq-chrome: linear-gradient(#eafbff, #b9dced 48%, #88bbd4 49%, #bbdceb);
+    --qq-toolbar: linear-gradient(#f2f9fc, #dae8ef);
+    --qq-button: linear-gradient(#fff, #e8f4f8 49%, #cedfe9 50%, #e0edf2);
+    --qq-button-hover: linear-gradient(#fff, #eff9f9 49%, #c0e4dd 50%, #d9eee9);
+    --qq-button-pressed: linear-gradient(#a1cec4, #d0e8e3);
+    --qq-primary: linear-gradient(#fff7d6, #f1d58b 49%, #dfb352 50%, #f4db9c);
+    --qq-primary-hover: linear-gradient(#fffbe7, #ffebae 49%, #ebc46a 50%, #f8e2a6);
+    --qq-primary-pressed: linear-gradient(#d3a64d, #f2db9c);
+    --qq-primary-ink: #49330c;
+    --qq-primary-edge: #a87d33;
+    --qq-tooltip: #fff4ce;
+    --qq-tooltip-ink: #44330d;
+    --qq-badge: url("__BADGE__");
 
-   Everything is scoped to html[data-qq2006], set by the plugin on boot, so no
-   rule leaks when the skin is disabled. Host class names are CSS modules with
-   a per-build hash prefix; every selector below matches the stable semantic
-   suffix (e.g. [class*="_sessionRow"]) and adds a structural guard where a
-   suffix is generic.
-   ========================================================================== */
-
-html[data-qq2006] {
-  --qq-penguin: url("__PENGUIN__");
-  --qq-watermark: url("__WATERMARK__");
-  --qq-bar-hi: #79bdf7;
-  --qq-bar-mid: #3d8ad9;
-  --qq-bar-lo: #1c5aa6;
-  --qq-bar-line: #14498c;
-  --qq-panel: #dcebfa;
-  --qq-list: #ffffff;
-  --qq-group-hi: #f2f9ff;
-  --qq-group-lo: #cfe4f9;
-  --qq-line: #a8c8e8;
-  --qq-line-soft: #cfe0f1;
-  --qq-text: #123a5e;
-  --qq-text-soft: #6c8aa8;
-  --qq-hover: #e0eefc;
-  --qq-active: #cbe3fb;
-  --qq-btn-hi: #ffffff;
-  --qq-btn-lo: #d6e8f9;
-  --qq-blue: #0b5fa5;
-  --qq-paper: #eef6ff;
-  --qq-desktop: #2f6cad;
-  --qq-chrome: 30px;
-  --qq-status: 22px;
-  color-scheme: light;
-}
-
-/* ---------- 1. global type ---------------------------------------------- */
-
-html[data-qq2006] body {
-  --dsh-content-font-size: 13px !important;
-  font-family: "SimSun", "宋体", "Songti SC", Tahoma, "MS Sans Serif", sans-serif !important;
-  font-size: 12px !important;
-  color: var(--qq-text);
-  background: var(--qq-desktop) !important;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* the app window is the only frame that directly holds the sidebar column;
-   a bare [class*="_frame"] also matches the conversation frame and would
-   push a 30px window inset into the message list. */
-html[data-qq2006] [class*="_frame"]:has(> [class*="_sidebarCol"]) {
-  box-sizing: border-box !important;
-  padding-top: var(--qq-chrome) !important;
-  padding-bottom: var(--qq-status) !important;
-  background: var(--qq-paper) !important;
-  box-shadow:
-    inset 0 0 0 1px #17497e,
-    inset 0 0 0 2px #7fb4e6 !important;
-}
-
-/* ---------- 1b. window chrome (injected by the plugin) ------------------- */
-
-.qq-windowbar {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 9000;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: var(--qq-chrome);
-  padding: 0 4px 0 8px;
-  background: linear-gradient(180deg, #7cc0f8 0%, #3d8ad9 52%, #1a55a0 100%);
-  border-bottom: 1px solid #14498c;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  pointer-events: none;
-  font-family: "SimSun", "宋体", Tahoma, sans-serif;
-  user-select: none;
-}
-.qq-windowbar .qq-wb-icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  background: var(--qq-penguin) center / 18px 18px no-repeat;
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.3));
-}
-.qq-windowbar .qq-wb-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 0.5px;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
-}
-.qq-windowbar .qq-wb-doc {
-  overflow: hidden;
-  max-width: 46vw;
-  font-size: 12px;
-  color: #eaf5ff;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
-}
-.qq-windowbar .qq-wb-btns {
-  margin-left: auto;
-  display: flex;
-  gap: 2px;
-}
-.qq-windowbar .qq-wb-btns i {
-  position: relative;
-  display: block;
-  width: 20px;
-  height: 18px;
-  border: 1px solid #2b6cb0;
-  background: linear-gradient(180deg, #a6d4ff, #4d93d8);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-.qq-windowbar .qq-wb-min::after {
-  content: "";
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: 5px;
-  height: 1px;
-  background: #0f3f6e;
-}
-.qq-windowbar .qq-wb-max::after {
-  content: "";
-  position: absolute;
-  inset: 4px 4px 5px 4px;
-  border: 1px solid #0f3f6e;
-}
-.qq-windowbar .qq-wb-close::before,
-.qq-windowbar .qq-wb-close::after {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 8px;
-  width: 10px;
-  height: 1px;
-  background: #7a1a1a;
-  transform: rotate(45deg);
-}
-.qq-windowbar .qq-wb-close::after {
-  transform: rotate(-45deg);
-}
-
-html[data-qq2006] body * {
-  font-family: inherit !important;
-}
-
-html[data-qq2006] code,
-html[data-qq2006] kbd,
-html[data-qq2006] textarea {
-  font-family: "Consolas", "Courier New", "SimSun", monospace !important;
-}
-
-.qq-statusbar {
-  position: fixed;
-  inset: auto 0 0 0;
-  z-index: 9000;
-  display: flex;
-  align-items: center;
-  height: var(--qq-status);
-  padding: 0 6px;
-  box-sizing: border-box;
-  background: linear-gradient(180deg, #f7fcff 0%, #dceaf9 100%);
-  border-top: 1px solid var(--qq-line);
-  box-shadow: inset 0 1px 0 #ffffff;
-  pointer-events: none;
-  font-family: "SimSun", "宋体", Tahoma, sans-serif;
-  user-select: none;
-}
-.qq-statusbar .qq-sb-icons {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-}
-.qq-statusbar .qq-sb-icons i {
-  display: block;
-  width: 14px;
-  height: 14px;
-  border: 1px solid #8fb4d9;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #ffffff, #cfe3f8);
-  box-shadow: inset 0 1px 0 #ffffff;
-}
-.qq-statusbar .qq-sb-icons i:nth-child(1) {
-  background: linear-gradient(180deg, #eaf4ff, #7fb2e6);
-}
-.qq-statusbar .qq-sb-icons i:nth-child(2) {
-  background: linear-gradient(180deg, #fff8d8, #f5c93a);
-}
-.qq-statusbar .qq-sb-icons i:nth-child(3) {
-  background: linear-gradient(180deg, #ffeede, #f19b3f);
-}
-.qq-statusbar .qq-sb-icons i:nth-child(4) {
-  background: linear-gradient(180deg, #fff6e0, #e7b64b);
-}
-.qq-statusbar .qq-sb-icons i:nth-child(5) {
-  background: linear-gradient(180deg, #e6f3ff, #4f93d8);
-}
-.qq-statusbar .qq-sb-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-  color: #26547f;
-  font-size: 11px;
-}
-.qq-statusbar .qq-sb-safe {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: #2e8b57;
-}
-.qq-statusbar .qq-sb-safe b {
-  display: block;
-  width: 9px;
-  height: 10px;
-  border-radius: 1px 1px 4px 4px;
-  background: linear-gradient(180deg, #7ed09a, #2e8b57);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
-}
-.qq-statusbar .qq-sb-clock {
-  color: #26547f;
-  font-size: 11px;
-  letter-spacing: 0.5px;
-}
-
-/* ---------- 2. theme tokens: force the light QQ palette in both modes ---- */
-
-html[data-qq2006] body,
-html[data-qq2006] body[data-ds-dark-theme] {
-  --dsw-alias-bg-base: #ffffff !important;
-  --dsw-alias-bg-layer-1: #ffffff !important;
-  --dsw-alias-bg-layer-2: #f5faff !important;
-  --dsw-alias-bg-layer-3: #eaf3fd !important;
-  --dsw-alias-bg-layer-4: #dbeaf9 !important;
-  --dsw-alias-bg-overlay: #ffffff !important;
-  --dsw-alias-bg-mask-1: rgba(12, 40, 70, 0.28) !important;
-  --dsw-alias-bg-module-platform: #eef5fd !important;
-  --dsw-alias-border-l1: #cfe0f1 !important;
-  --dsw-alias-border-l2: #a8c8e8 !important;
-  --dsw-alias-border-l2-darkmode-thin: #cfe0f1 !important;
-  --dsw-alias-border-l3: #8fb4d9 !important;
-  --dsw-alias-border-l4: #6e9fd4 !important;
-  --dsw-alias-brand-primary: #2f7ed0 !important;
-  --dsw-alias-brand-primary-new-colorprimary-new-color: #2f7ed0 !important;
-  --dsw-alias-button-primary-fill: #d6e8f9 !important;
-  --dsw-alias-button-primary-hover: #c9e0f6 !important;
-  --dsw-alias-button-ghost-active-fill: #cbe3fb !important;
-  --dsw-alias-button-ghost-active-border: #8fb4d9 !important;
-  --dsw-alias-button-tool-bar-fill: #eef5fd !important;
-  --dsw-alias-button-tool-bar-hover: #e2eefb !important;
-  --dsw-alias-interactive-bg-hover: #e8f3fe !important;
-  --dsw-alias-interactive-bg-active: #cbe3fb !important;
-  --dsw-alias-interactive-bg-hover-danger: #fbe3e0 !important;
-  --dsw-alias-label-primary: #12324f !important;
-  --dsw-alias-label-secondary: #4a6f92 !important;
-  --dsw-alias-label-tertiary: #6c8aa8 !important;
-  --dsw-alias-label-caption: #7c93ad !important;
-  --dsw-alias-label-dimmed: #93afc8 !important;
-  --dsw-alias-label-primary-foreground: #ffffff !important;
-  --dsw-alias-label-primary-inverted: #ffffff !important;
-  --dsw-alias-label-error: #c0392b !important;
-  --dsw-alias-state-success-primary: #2e8b57 !important;
-  --dsw-alias-state-success-tertiary: #2e8b57 !important;
-  --dsw-alias-state-error-primary: #c0392b !important;
-  --dsw-alias-state-warn-primary: #b8860b !important;
-  --dsw-alias-state-warn-label: #8a6508 !important;
-  --dsw-alias-state-business-primary: #2f7ed0 !important;
-  --dsw-alias-state-idle-primary: #93afc8 !important;
-  --dsw-alias-link: #0b5fa5 !important;
-  --dsw-alias-markdown-code-block: #f6fafe !important;
-  --dsw-alias-markdown-code-block-banner: #eaf3fd !important;
-  --dsw-alias-markdown-inline-code: #eef5fd !important;
-  --dsw-alias-markdown-tag: #e8f3fe !important;
-  --dsw-alias-menu-group-header-fill: #eaf3fd !important;
-  --dsw-alias-menu-icon: #3f7cb8 !important;
-  --dsw-alias-scrollbar-bg-l2: #f2f7fc !important;
-  --dsw-alias-scrollbar-hover-l2: #cfe2f4 !important;
-  --dsw-alias-switch-thumb: #ffffff !important;
-  --dsw-alias-toast-bg: #f4fbff !important;
-  --dsw-alias-toast-label: #1d3f60 !important;
-  --dsw-alias-tooltip-bg: #ffffe1 !important;
-  --dsw-alias-tooltip-key-bg: #f2f2c8 !important;
-  --dsw-specific-sidebar-fill: #eef5fd !important;
-}
-
-/* ---------- 3. scrollbars (Windows classic) ----------------------------- */
-
-html[data-qq2006] ::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
-}
-html[data-qq2006] ::-webkit-scrollbar-track {
-  background: #f2f7fc;
-  border-left: 1px solid #dbe7f3;
-}
-html[data-qq2006] ::-webkit-scrollbar-thumb {
-  background: linear-gradient(90deg, #f6fbff, #cfe2f4);
-  border: 1px solid #a9c4de;
-  border-radius: 2px;
-}
-html[data-qq2006] ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(90deg, #eaf5ff, #b6d3ec);
-}
-html[data-qq2006] ::-webkit-scrollbar-corner {
-  background: #f2f7fc;
-}
-
-/* ---------- 4. sidebar = QQ main panel ---------------------------------- */
-
-html[data-qq2006] [class*="_sidebarCol"] {
-  background: var(--qq-panel) !important;
-  border-right: 1px solid var(--qq-line) !important;
-}
-/* let the panel colour own the whole column instead of the wrapper's own tint */
-html[data-qq2006] [class*="_sidebarCol"] > div,
-html[data-qq2006] [class*="_sidebarCol"] [class*="_root"]:has(> [class*="_logoRow"]) {
-  background: transparent !important;
-}
-
-/* user strip under the window bar: avatar + nickname + status */
-html[data-qq2006] [class*="_logoRow"] {
-  position: relative;
-  height: 46px !important;
-  min-height: 46px !important;
-  margin: -6px -12px 0 !important;
-  padding: 0 6px 0 8px !important;
-  align-items: center !important;
-  gap: 8px !important;
-  background: linear-gradient(180deg, #eaf4ff 0%, #d7e8fa 100%) !important;
-  border-bottom: 1px solid var(--qq-line) !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
-}
-
-html[data-qq2006] [class*="_brandIdentity"] {
-  gap: 7px !important;
-  align-items: center !important;
-}
-html[data-qq2006] [class*="_brandIdentity"]::before {
-  content: "";
-  width: 28px;
-  height: 28px;
-  flex: none;
-  background: #ffffff var(--qq-penguin) center / 24px 24px no-repeat;
-  border: 1px solid #9cc2e6;
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px #ffffff;
-}
-html[data-qq2006] [class*="_brandIdentity"]::after {
-  content: "在线";
-  margin-left: 2px;
-  padding: 0 3px;
-  border: 1px solid #a9d3b4;
-  border-radius: 2px;
-  background: #eefaf1;
-  color: #2e8b57;
-  font-size: 10px;
-  line-height: 14px;
-}
-html[data-qq2006] [class*="_brandMark"],
-html[data-qq2006] [class*="_brandName"] svg {
-  display: none !important;
-}
-html[data-qq2006] [class*="_brandName"] {
-  width: auto !important;
-  height: auto !important;
-}
-html[data-qq2006] [class*="_brandName"]::after {
-  content: "DSH 用户";
-  color: #12324e !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.5px;
-}
-
-html[data-qq2006] [class*="_logoRow"] [class*="_toggle"] {
-  width: 20px !important;
-  height: 20px !important;
-  margin-left: auto;
-  background: transparent !important;
-  border: 1px solid transparent;
-  color: #3f7cb8 !important;
-  opacity: 0.9;
-}
-html[data-qq2006] [class*="_logoRow"] [class*="_toggle"]:hover {
-  background: #ffffff !important;
-  border-color: var(--qq-line) !important;
-}
-html[data-qq2006] [class*="_logoRow"] [class*="_toggle"] svg {
-  width: 14px !important;
-  height: 14px !important;
-}
-
-/* new session = bevelled classic button */
-html[data-qq2006] button[class*="_newSession"] {
-  height: 28px !important;
-  margin: 0 10px 8px !important;
-  padding: 0 10px !important;
-  border: 1px solid #7fa9d5 !important;
-  border-radius: 3px !important;
-  background: linear-gradient(180deg, var(--qq-btn-hi) 0%, var(--qq-btn-lo) 100%) !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
-  color: #17497e !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] button[class*="_newSession"]:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #c9e0f6 100%) !important;
-  border-color: #5f93ca !important;
-}
-html[data-qq2006] button[class*="_newSession"]:active {
-  background: linear-gradient(180deg, #c9e0f6 0%, #e8f2fb 100%) !important;
-  box-shadow: inset 0 1px 3px rgba(23, 73, 126, 0.25) !important;
-}
-html[data-qq2006] [class*="_newSessionLabelMask"],
-html[data-qq2006] [class*="_newSessionContent"] {
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 6px !important;
-  transform: none !important;
-}
-html[data-qq2006] [class*="_newSessionShortcut"] {
-  display: none !important;
-}
-html[data-qq2006] [class*="_newSessionLabel"] {
-  width: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  font-size: 12px !important;
-  font-weight: 400 !important;
-  transform: none !important;
-}
-
-/* top quick entries */
-html[data-qq2006] [class*="_panelRow"] {
-  height: 28px !important;
-  padding: 0 8px !important;
-  border-radius: 0 !important;
-  color: #1d4e7f !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [class*="_panelRow"]:hover {
-  background: var(--qq-hover) !important;
-}
-html[data-qq2006] [class*="_panelGlyph"] {
-  color: #3f7cb8 !important;
-}
-html[data-qq2006] [class*="_panelTitle"] {
-  font-size: 12px !important;
-}
-
-/* contact group bar */
-html[data-qq2006] [class*="_sectionHeader"] {
-  height: 24px !important;
-  min-height: 24px !important;
-  margin: 0 -12px 2px !important;
-  padding: 0 8px 0 13px !important;
-  border-top: 1px solid #ffffff !important;
-  border-bottom: 1px solid var(--qq-line) !important;
-  background: linear-gradient(180deg, var(--qq-group-hi) 0%, var(--qq-group-lo) 100%) !important;
-}
-html[data-qq2006] [class*="_sectionHeader"]::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  flex: none;
-  margin-right: 3px;
-  background: linear-gradient(180deg, #7fb2e2, #4a86c4);
-  border: 1px solid #3670ad;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
-html[data-qq2006] [class*="_sectionLabel"] {
-  color: #1c4c7e !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-}
-
-/* contact list */
-html[data-qq2006] [class*="_listArea"],
-html[data-qq2006] [class*="_treeBody"] {
-  background: var(--qq-list) !important;
-}
-html[data-qq2006] [class*="_sessionRow"] {
-  position: relative;
-  height: 30px !important;
-  padding: 0 6px !important;
-  border-radius: 0 !important;
-  color: #1a3a5c !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [class*="_sessionRow"]::before {
-  content: "";
-  width: 20px;
-  height: 20px;
-  flex: none;
-  margin-right: 6px;
-  background: #ffffff var(--qq-penguin) center / 17px 17px no-repeat;
-  border: 1px solid #b9d4ee;
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px #ffffff;
-}
-html[data-qq2006] [class*="_sessionRow"] [class*="_slot"] {
-  display: none !important;
-}
-html[data-qq2006] [class*="_sessionRow"]:hover {
-  background: var(--qq-hover) !important;
-}
-html[data-qq2006] [class*="_sessionRow"][class*="_selected"],
-html[data-qq2006] [class*="_sessionRow"][aria-selected="true"] {
-  background: var(--qq-active) !important;
-  box-shadow: inset 0 0 0 1px #96bee4 !important;
-  color: #0d3a63 !important;
-}
-html[data-qq2006] [class*="_sessionRow"] [class*="_time"] {
-  color: #7c93ad !important;
-  font-size: 11px !important;
-}
-html[data-qq2006] [class*="_sessionOverflowButton"] {
-  height: 24px !important;
-  border-radius: 0 !important;
-  border-top: 1px dotted var(--qq-line) !important;
-  color: var(--qq-blue) !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [class*="_sessionOverflowButton"]:hover {
-  background: var(--qq-hover) !important;
-}
-
-/* bottom bar */
-html[data-qq2006] [class*="_footArea"] {
-  height: auto !important;
-  min-height: 40px !important;
-  border-top: 1px solid var(--qq-line) !important;
-  background: linear-gradient(180deg, #f4fafe, #e2eefb) !important;
-}
-html[data-qq2006] [class*="_footArea"] [class*="_trigger"] {
-  height: 30px !important;
-  padding: 0 10px !important;
-  border-radius: 0 !important;
-  color: #1d4e7f !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [class*="_footArea"] [class*="_trigger"]:hover {
-  background: var(--qq-hover) !important;
-}
-
-/* ---------- 5. chat window header --------------------------------------- */
-
-html[data-qq2006] header[class*="_header"] {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  background: linear-gradient(180deg, #6fb4f2 0%, #3a86d5 58%, #1f5fae 100%) !important;
-  border-bottom: 1px solid var(--qq-line) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-}
-html[data-qq2006] header[class*="_header"] [class*="_titleRow"],
-html[data-qq2006] header[class*="_header"] [class*="_titleRow"] * {
-  color: #eaf5ff !important;
-}
-html[data-qq2006] header[class*="_header"] [class*="_crumbCurrent"] {
-  padding: 2px 6px !important;
-  border-radius: 2px !important;
-  background: transparent !important;
-  color: #ffffff !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
-}
-/* "与 xxx 聊天中", the way every QQ chat window was titled */
-html[data-qq2006] header[class*="_header"] [class*="_crumbCurrent"]::before {
-  content: "与 ";
-  font-weight: 400;
-  color: #dcecff;
-}
-html[data-qq2006] header[class*="_header"] [class*="_crumbCurrent"]::after {
-  content: " 聊天中";
-  font-weight: 400;
-  color: #dcecff;
-}
-html[data-qq2006] header[class*="_header"] [class*="_crumb"] {
-  color: #eaf5ff !important;
-}
-html[data-qq2006] header[class*="_header"] button {
-  color: #eaf5ff !important;
-}
-html[data-qq2006] header[class*="_header"] button svg {
-  /* monochrome white toolbar icons, whatever the source fills were */
-  color: #eaf5ff !important;
-  filter: brightness(0) invert(1);
-  opacity: 0.95;
-}
-html[data-qq2006] header[class*="_header"] button:hover {
-  background: rgba(255, 255, 255, 0.2) !important;
-  border-radius: 2px !important;
-}
-
-/* tabs = the little bevelled buttons of a QQ toolbar */
-html[data-qq2006] header[class*="_header"] [class*="_tabs"] {
-  height: 26px !important;
-  padding: 0 8px !important;
-  gap: 3px !important;
-  align-items: center !important;
-  background: linear-gradient(180deg, #f6fbff, #dbeaf9) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.6) !important;
-  border-bottom: 1px solid var(--qq-line) !important;
-}
-html[data-qq2006] header[class*="_header"] button[class*="_tab"] {
-  height: 19px !important;
-  padding: 0 9px !important;
-  border: 1px solid #a8c8e8 !important;
-  border-radius: 2px !important;
-  background: linear-gradient(180deg, #fdfeff 0%, #e3eefb 100%) !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
-  color: #26547f !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] header[class*="_header"] button[class*="_tab"]:hover {
-  border-color: #7fa9d5 !important;
-  background: linear-gradient(180deg, #ffffff 0%, #d3e6f9 100%) !important;
-}
-html[data-qq2006] header[class*="_header"] button[class*="_tab"][class*="Active"] {
-  position: relative;
-  border-color: #5f93ca !important;
-  background: linear-gradient(180deg, #ffffff 0%, #cfe4f9 100%) !important;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 0 0 1px rgba(255, 255, 255, 0.5) !important;
-  color: #0d3a63 !important;
-  font-weight: 700 !important;
-}
-/* ---------- 6. conversation --------------------------------------------- */
-
-html[data-qq2006] [class*="_scrollBody"] {
-  background-color: var(--qq-paper) !important;
-  background-image: var(--qq-watermark) !important;
-  background-repeat: repeat !important;
-  background-size: 240px 240px !important;
-}
-html[data-qq2006] [class*="_viewArea"] {
-  margin: 6px 6px 0 !important;
-  border: 1px solid var(--qq-line) !important;
-  border-radius: 2px 2px 0 0 !important;
-  background-color: #f9fcff !important;
-  background-image: var(--qq-watermark) !important;
-  background-repeat: repeat !important;
-  background-size: 240px 240px !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
-}
-html[data-qq2006] [class*="_column"] {
-  font-size: 12.5px !important;
-  line-height: 1.75 !important;
-  color: #1a1a1a !important;
-}
-
-/* outgoing bubble */
-html[data-qq2006] [class*="_bubble"] {
-  position: relative;
-  padding: 8px 12px !important;
-  border: 1px solid #9cc2e6 !important;
-  border-radius: 4px !important;
-  background: linear-gradient(180deg, #eaf5ff 0%, #d3e8fb 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-  color: #11324f !important;
-  font-size: 12.5px !important;
-  line-height: 1.65 !important;
-}
-html[data-qq2006] [class*="_bubble"]::after {
-  content: "";
-  position: absolute;
-  top: 12px;
-  right: -5px;
-  width: 8px;
-  height: 8px;
-  background: #d9ebfc;
-  border-right: 1px solid #9cc2e6;
-  border-top: 1px solid #9cc2e6;
-  transform: rotate(45deg);
-}
-
-/* timestamps and hover actions */
-html[data-qq2006] [class*="_timeStart"] {
-  color: #7c93ad !important;
-  font-size: 11px !important;
-}
-
-/* own avatar on the right of every outgoing message, like the classic client */
-html[data-qq2006] [class*="_userRow"] {
-  position: relative;
-  padding-right: 38px !important;
-}
-html[data-qq2006] [class*="_userRow"]::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 30px;
-  height: 30px;
-  background: #ffffff var(--qq-penguin) center / 25px 25px no-repeat;
-  border: 1px solid #b9d4ee;
-  border-radius: 2px;
-  box-shadow: inset 0 0 0 1px #ffffff;
-}
-html[data-qq2006] [class*="_actions"] button {
-  border-radius: 2px !important;
-  color: #5b7ea3 !important;
-}
-html[data-qq2006] [class*="_actions"] button:hover {
-  background: var(--qq-hover) !important;
-  color: var(--qq-blue) !important;
-}
-
-/* assistant prose */
-html[data-qq2006] [class*="_markdown"] {
-  color: #1a1a1a !important;
-  font-size: 12.5px !important;
-  line-height: 1.8 !important;
-}
-html[data-qq2006] [class*="_markdown"] p {
-  margin: 0.5em 0 !important;
-}
-html[data-qq2006] [class*="_markdown"] a {
-  color: var(--qq-blue) !important;
-  text-decoration: underline !important;
-}
-html[data-qq2006] [class*="_markdown"] h1,
-html[data-qq2006] [class*="_markdown"] h2,
-html[data-qq2006] [class*="_markdown"] h3 {
-  padding-bottom: 2px !important;
-  border-bottom: 1px solid var(--qq-line-soft) !important;
-  color: #0f3f6e !important;
-  font-size: 13.5px !important;
-}
-html[data-qq2006] [class*="_markdown"] ul,
-html[data-qq2006] [class*="_markdown"] ol {
-  padding-left: 1.6em !important;
-}
-html[data-qq2006] [class*="_markdown"] li::marker {
-  color: #3f7cb8;
-}
-html[data-qq2006] [class*="_markdown"] hr {
-  border: none !important;
-  border-top: 1px solid var(--qq-line-soft) !important;
-}
-html[data-qq2006] [class*="_markdown"] table {
-  border-collapse: collapse !important;
-}
-html[data-qq2006] [class*="_markdown"] th {
-  border: 1px solid var(--qq-line) !important;
-  background: linear-gradient(180deg, var(--qq-group-hi), var(--qq-group-lo)) !important;
-  color: #1c4c7e !important;
-  font-weight: 700 !important;
-}
-html[data-qq2006] [class*="_markdown"] td {
-  border: 1px solid var(--qq-line-soft) !important;
-}
-html[data-qq2006] [class*="_markdown"] blockquote {
-  border-left: 3px solid var(--qq-line) !important;
-  background: #f4f9fe !important;
-  color: #33587a !important;
-}
-html[data-qq2006] [class*="_markdown"] code {
-  padding: 0 3px !important;
-  border: 1px solid #d4e4f4 !important;
-  border-radius: 2px !important;
-  background: #eef5fd !important;
-  color: #a03a2a !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] pre,
-html[data-qq2006] [class*="code-block"],
-html[data-qq2006] [class*="_shiki"] {
-  border: 1px solid #c9ddf1 !important;
-  border-radius: 2px !important;
-  background: #f6fafe !important;
-}
-
-/* ---------- 7. composer = QQ input box ---------------------------------- */
-
-/* empty state: the whale wordmark becomes the penguin mascot */
-html[data-qq2006] [class*="_composerHero"] [class*="_headline"] svg,
-html[data-qq2006] [class*="_composerHero"] [class*="_headline"] img {
-  display: none !important;
-}
-html[data-qq2006] [class*="_composerHero"] [class*="_headline"]::before {
-  content: "";
-  width: 34px;
-  height: 34px;
-  flex: none;
-  background: var(--qq-penguin) center / contain no-repeat;
-}
-html[data-qq2006] [class*="_composerHero"] [class*="_headline"] {
-  color: #123a5e !important;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  letter-spacing: 1px;
-}
-
-html[data-qq2006] [class*="_composerSeat"] {
-  padding-top: 6px !important;
-  background: linear-gradient(180deg, #e9f3fd 0%, #f7fbff 55%, #f2f8fe 100%) !important;
-  border-top: 1px solid var(--qq-line) !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
-}
-/* a real conversation stretches the input to the window width, the empty
-   hero keeps the host's centred box */
-html[data-qq2006] body:has([class*="_column"]) [class*="_composerStack"] {
-  width: 100% !important;
-  max-width: none !important;
-  padding: 0 12px !important;
-  box-sizing: border-box !important;
-}
-html[data-qq2006] body:has([class*="_column"]) [class*="_composerStack"] [class*="_card"] {
-  width: 100% !important;
-  max-width: none !important;
-  box-sizing: border-box !important;
-}
-
-html[data-qq2006] [class*="_composerStack"] [class*="_card"] {
-  /* no `overflow: hidden` here: the "+" button opens an absolutely positioned
-     command panel inside this card, and clipping it made the button look dead. */
-  padding: 0 !important;
-  gap: 0 !important;
-  border: 1px solid #7fa9d5 !important;
-  border-radius: 3px !important;
-  background: #ffffff !important;
-  box-shadow: 0 1px 2px rgba(31, 79, 135, 0.1) !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_card"]::before {
-  content: "字体  表情  图片  截图  震屏";
-  border-radius: 2px 2px 0 0;
-  display: block;
-  height: 22px;
-  padding: 0 8px;
-  overflow: hidden;
-  border-bottom: 1px solid #cfe0f1;
-  background: linear-gradient(180deg, #f8fcff, #e7f2fd);
-  color: #4c7196;
-  font-size: 11px;
-  line-height: 22px;
-  letter-spacing: 4px;
-  white-space: nowrap;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_input"] {
-  padding: 8px 10px !important;
-  color: #12324f !important;
-  font-size: 12.5px !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_placeholder"] {
-  top: 8px !important;
-  left: 10px !important;
-  color: #93afc8 !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_row"] {
-  padding: 4px 8px 6px !important;
-  border-top: 1px solid #eaf2fa !important;
-}
-html[data-qq2006] [class*="_composerStack"] button {
-  border-radius: 2px !important;
-  color: #3f6f9e !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [class*="_composerStack"] button:hover {
-  background: var(--qq-hover) !important;
-}
-
-/* send button */
-html[data-qq2006] [class*="_composerStack"] [class*="_primary"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 68px !important;
-  height: 24px !important;
-  padding: 0 !important;
-  border: 1px solid #7fa9d5 !important;
-  border-radius: 3px !important;
-  background: linear-gradient(180deg, #ffffff 0%, #d6e8f9 100%) !important;
-  box-shadow: inset 0 1px 0 #ffffff !important;
-  color: #17497e !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_primary"]:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #c9e0f6 100%) !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_primary"]:active {
-  background: linear-gradient(180deg, #c9e0f6, #e8f2fb) !important;
-  box-shadow: inset 0 1px 3px rgba(23, 73, 126, 0.3) !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_primary"] svg {
-  display: none !important;
-}
-html[data-qq2006] [class*="_composerStack"] [class*="_primary"]::after {
-  content: "发送(S)";
-  color: #17497e;
-  font-size: 12px;
-  line-height: 1;
-}
-
-/* status line under the input */
-html[data-qq2006] [class*="_dock"] {
-  color: #7c93ad !important;
-}
-html[data-qq2006] [class*="_dock"] button,
-html[data-qq2006] [class*="_dock"] span {
-  color: #6c8aa8 !important;
-  font-size: 11px !important;
-}
-html[data-qq2006] [class*="_dock"] button {
-  border-radius: 2px !important;
-  background: transparent !important;
-}
-html[data-qq2006] [class*="_dock"] button:hover {
-  background: var(--qq-hover) !important;
-  color: var(--qq-blue) !important;
-}
-
-/* ---------- 8. right panel, menus, dialogs, tooltips -------------------- */
-
-/* The right panel keeps its own surface: painting a background here would
-   light up the panel while it is parked off-layout, covering the conversation. */
-html[data-qq2006] [class*="_rightbarCol"] [class*="_panel"][aria-hidden="true"] {
-  visibility: hidden !important;
-}
-/* scoped through the tab layout: a bare [class*="_pane"] also matches
-   every "_panelRow"/"_panelBody", which painted a stray 1px line over the
-   sidebar navigation. */
-html[data-qq2006] [class*="_tabLayout"] [class*="_pane"] {
-  border-left: 1px solid var(--qq-line) !important;
-}
-html[data-qq2006] [role="menu"] {
-  border: 1px solid #8fb4d9 !important;
-  border-radius: 2px !important;
-  background: #ffffff !important;
-  box-shadow: 2px 2px 5px rgba(31, 79, 135, 0.22) !important;
-}
-html[data-qq2006] [role="menuitem"] {
-  border-radius: 0 !important;
-  color: #1d3f60 !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [role="menuitem"]:hover,
-html[data-qq2006] [role="menuitem"]:focus {
-  background: #cbe3fb !important;
-  color: #0d3a63 !important;
-}
-html[data-qq2006] [role="dialog"] {
-  /* no clipping: dropdowns inside a dialog are absolutely positioned children */
-  border: 1px solid #6e9fd4 !important;
-  border-radius: 3px !important;
-  box-shadow: 0 3px 14px rgba(20, 60, 106, 0.35) !important;
-}
-html[data-qq2006] [role="tooltip"] {
-  border: 1px solid #b9b98f !important;
-  border-radius: 0 !important;
-  background: #ffffe1 !important;
-  color: #1a1a1a !important;
-  font-size: 11px !important;
-  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.18) !important;
-}
-
-/* ---------- 8b. popovers (command panel, pickers) ----------------------- */
-
-html[data-qq2006] [role="listbox"] {
-  border-radius: 2px !important;
-  background: #ffffff !important;
-}
-html[data-qq2006] [class*="_surface"]:has([role="listbox"]) {
-  border: 1px solid #8fb4d9 !important;
-  border-radius: 2px !important;
-  box-shadow: 2px 2px 6px rgba(31, 79, 135, 0.28) !important;
-}
-html[data-qq2006] [role="option"] {
-  border-radius: 0 !important;
-  font-size: 12px !important;
-}
-html[data-qq2006] [role="option"]:hover,
-html[data-qq2006] [role="option"][aria-selected="true"] {
-  background: #cbe3fb !important;
-}
-
-/* ---------- 9. compact widths ------------------------------------------- */
-
-@media (max-width: 1080px) {
-  html[data-qq2006] button[class*="_newSession"] {
-    margin: 0 8px 6px !important;
+    --dsw-alias-bg-base: var(--qq-paper);
+    --dsw-alias-bg-layer-1: var(--qq-sheet);
+    --dsw-alias-bg-layer-2: var(--qq-paper);
+    --dsw-alias-bg-layer-3: var(--qq-silver);
+    --dsw-alias-border-l1: color-mix(in srgb, var(--qq-steel) 45%, transparent);
+    --dsw-alias-border-l2: color-mix(in srgb, var(--qq-steel) 75%, transparent);
+    --dsw-alias-border-l3: var(--qq-steel);
+    --dsw-alias-label-primary: var(--qq-ink);
+    --dsw-alias-label-secondary: var(--qq-muted);
+    --dsw-alias-label-tertiary: var(--qq-muted);
+    --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--qq-steel) 22%, transparent);
+    --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--qq-steel) 37%, transparent);
+    --dsw-alias-interactive-bg-hover-solid: var(--qq-silver);
+    --dsw-alias-scrollbar-bg-l1: var(--qq-steel);
+    --dsw-alias-scrollbar-bg-l2: var(--qq-steel);
+    --dsw-alias-scrollbar-hover-l1: var(--qq-muted);
+    --dsw-alias-scrollbar-hover-l2: var(--qq-muted);
+    --dsw-alias-state-business-primary: var(--qq-teal);
+    --dsw-alias-tooltip-bg: var(--qq-tooltip);
+    --dsw-alias-tooltip-label: var(--qq-tooltip-ink);
+    --dsw-specific-sidebar-fill: var(--qq-silver);
+    --dsw-specific-sidebar-nav-item-active-accent: var(--qq-selected);
+    --dsw-specific-sidebar-nav-item-active: var(--qq-selected);
+    --dsw-specific-input-major: var(--qq-sheet);
   }
-  .qq-windowbar .qq-wb-sub {
-    display: none;
+
+  html[data-qq2006] body[data-ds-dark-theme] {
+    --qq-paper: #172831;
+    --qq-silver: #243a47;
+    --qq-sheet: #1f323e;
+    --qq-steel: #557885;
+    --qq-ink: #e6f2f6;
+    --qq-muted: #b7cbd2;
+    --qq-teal: #79d9c8;
+    --qq-selected: #294c4d;
+    --qq-highlight: #7796a3;
+    --qq-chrome: linear-gradient(#456777, #324f60 48%, #264655 49%, #304f5c);
+    --qq-toolbar: linear-gradient(#2e4a59, #213946);
+    --qq-button: linear-gradient(#425e6d, #355565 49%, #2c4856 50%, #355360);
+    --qq-button-hover: linear-gradient(#4c6e78, #436772 49%, #2d555a 50%, #365d62);
+    --qq-button-pressed: linear-gradient(#254249, #3d636a);
+    --qq-tooltip: #dec988;
+  }
+
+  /* Shell and native title strip. The data hook distinguishes a conversation
+     header from headers in settings, review, and right-side panels. */
+  html[data-qq2006] header[data-window-drag]:has(> [data-conversation-header-leading]),
+  html[data-qq2006] [data-window-drag]:is([class$="_logoRow"], [class*="_logoRow "]) {
+    background-image: var(--qq-chrome);
+    box-shadow: inset 0 1px var(--qq-highlight), inset 0 -1px var(--qq-steel);
+  }
+
+  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "]):has([data-sidebar-toggle]) {
+    box-shadow: inset -1px 0 var(--qq-steel);
+  }
+
+  html[data-qq2006] [data-sidebar-scrollport] [data-sidebar-workspace-header],
+  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "]) :is([class$="_footArea"], [class*="_footArea "]) {
+    background-image: var(--qq-toolbar);
+    box-shadow: inset 0 1px var(--qq-highlight), inset 0 -1px var(--qq-steel);
+  }
+
+  html[data-qq2006] [data-conversation-tabs] > [role="tab"] {
+    border-radius: 3px 3px 0 0;
+    background-image: var(--qq-toolbar);
+  }
+
+  html[data-qq2006] [data-conversation-tabs] > [role="tab"][aria-selected="true"] {
+    background-image: linear-gradient(var(--qq-sheet), var(--qq-selected));
+  }
+
+  html[data-qq2006] [data-sidebar-scrollport]
+    [role="treeitem"][aria-selected="true"]:is([class$="_sessionRow"], [class*="_sessionRow "]) {
+    background-image: linear-gradient(var(--qq-sheet), var(--qq-selected));
+    border-radius: 3px;
+  }
+
+  html[data-qq2006] [data-sidebar-scrollport]
+    [role="treeitem"][aria-selected="true"]:is([class$="_sessionRow"], [class*="_sessionRow "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--qq-steel);
+  }
+
+  /* Paint the existing controls without masking icons or replacing their
+     labels. Focused controls retain whatever ring the host draws. */
+  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]),
+  html[data-qq2006] [data-composer-card] button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]) {
+    border-radius: 3px;
+    background-image: var(--qq-button);
+  }
+
+  html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]) {
+    border-radius: 3px;
+    background-image: var(--qq-primary);
+    color: var(--qq-primary-ink);
+  }
+
+  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]):not(:focus-visible),
+  html[data-qq2006] [data-composer-card]
+    button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--qq-steel), inset 0 2px var(--qq-highlight);
+  }
+
+  html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--qq-primary-edge), inset 0 2px #fff3c2;
+  }
+
+  @media (hover: hover) {
+    html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+      button:is([class$="_newSession"], [class*="_newSession "]):hover:not(:disabled),
+    html[data-qq2006] [data-composer-card]
+      button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):hover:not(:disabled) {
+      background-image: var(--qq-button-hover);
+    }
+
+    html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):hover:not(:disabled) {
+      background-image: var(--qq-primary-hover);
+    }
+  }
+
+  html[data-qq2006] [data-composer-card]
+    button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "])[aria-expanded="true"]:not(:disabled),
+  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]):active:not(:disabled),
+  html[data-qq2006] [data-composer-card]
+    button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):active:not(:disabled) {
+    background-image: var(--qq-button-pressed);
+  }
+
+  html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):active:not(:disabled) {
+    background-image: var(--qq-primary-pressed);
+  }
+
+  /* The composer card keeps the host's own elevation and workspace outline.
+     The toolbar is paint only, so command menus can still extend outside it. */
+  html[data-qq2006] [data-composer-card] {
+    --dsw-radius-panel: 4px;
+  }
+
+  html[data-qq2006] [data-composer-card] > :is([class$="_row"], [class*="_row "]) {
+    background-image: var(--qq-toolbar);
+    box-shadow: inset 0 1px var(--qq-steel);
+    border-radius: 0 0 4px 4px;
+  }
+
+  html[data-qq2006] [data-composer-dock]:not(:empty) {
+    background-image: linear-gradient(transparent, var(--qq-silver));
+    box-shadow: inset 0 -1px var(--qq-steel);
+  }
+
+  html[data-qq2006] [data-phase="active"] :is([class$="_viewArea"], [class*="_viewArea "]) {
+    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
+  }
+
+  html[data-qq2006] [data-phase="active"] :is([class$="_userRow"], [class*="_userRow "])
+    :is([class$="_bubble"], [class*="_bubble "]) {
+    border-radius: 4px;
+    background-image: var(--qq-toolbar);
+    box-shadow: inset 0 0 0 1px var(--qq-steel);
+  }
+
+  html[data-qq2006] :is([role="menu"], [role="listbox"], [role="tooltip"]) {
+    border-radius: 3px;
+  }
+
+  @media (min-width: 1050px) {
+    html[data-qq2006] [data-phase="hero"] :is([class$="_scrollBody"], [class*="_scrollBody "]) {
+      background-image: var(--qq-badge), linear-gradient(var(--qq-paper), var(--qq-silver));
+      background-position: right 18px bottom 18px, center;
+      background-size: 26px, cover;
+      background-repeat: no-repeat;
+    }
   }
 }
