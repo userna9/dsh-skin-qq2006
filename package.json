@@ -1,7 +1,7 @@
 {
   "name": "dsh-skin-qq2006",
-  "version": "1.2.0",
-  "description": "QQ 2006 / 2007 retro skin for the DSH web UI: glossy blue title bars, contact-list sidebar, bevelled buttons, SimSun 12px text.",
+  "version": "1.3.0",
+  "description": "A 2006-era messenger skin for DSH Web with steel-blue chrome and bevelled controls.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -12,6 +12,8 @@
   "files": [
     "lib",
     "src",
+    "scripts/build.mjs",
+    "docs/preview.png",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
