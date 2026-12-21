@@ -8,11 +8,13 @@
 
 ## 安装
 
-如果正在使用其他皮肤，请先在 DSH 插件页停用旧皮肤。打开 DSH Web 的「插件」，点「添加插件」，将以下地址粘贴到包名或地址输入框。
+打开 DSH Web 的「插件」，选择「添加插件」→「安装第三方插件」，将以下地址粘贴到「包名或地址」。
 
 ```text
 https://raw.githubusercontent.com/userna9/dsh-skin-qq2006/glass2008-v1.1.0/dist/dsh-skin-glass2008-1.1.0.tgz
 ```
+
+点击「安装」，完成后点「立即启用」。如果已经安装了本主题的旧版，请先卸载旧版，再用上面的地址安装。如果正在使用 2006 版或其他皮肤，请先停用它。
 
 也可以在 PowerShell 中安装。
 
@@ -20,7 +22,7 @@ https://raw.githubusercontent.com/userna9/dsh-skin-qq2006/glass2008-v1.1.0/dist/
 dsh plugin --profile web add "https://raw.githubusercontent.com/userna9/dsh-skin-qq2006/glass2008-v1.1.0/dist/dsh-skin-glass2008-1.1.0.tgz"
 ```
 
-安装后刷新 DSH Web 页面。安装命令也可将本主题从 1.0.0 升级至 1.1.0。可使用 `dsh plugin --profile web remove dsh-skin-glass2008` 卸载。 [下载 v1.1.0 安装包](dist/dsh-skin-glass2008-1.1.0.tgz)
+这条命令也可将本主题从 1.0.0 升级至 1.1.0。可使用 `dsh plugin --profile web remove dsh-skin-glass2008` 卸载。 [下载 v1.1.0 安装包](dist/dsh-skin-glass2008-1.1.0.tgz)
 
 ## 兼容性
 
