@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Glass 2008 for DSH",
+    "zh": "DSH 玻璃蓝 2008"
+  },
+  "plugins": [
+    {
+      "name": "dsh-skin-glass2008",
+      "title": {
+        "en": "Glass 2008 Sky",
+        "zh": "玻璃蓝 2008 · 天蓝版"
+      },
+      "description": {
+        "en": "Sky-blue toolbars, white chat panels, and late-2000s icons for DSH.",
+        "zh": "为 DSH 加入天蓝工具条、白底聊天区和复古图标。"
+      },
+      "icon": "https://raw.githubusercontent.com/userna9/dsh-skin-qq2006/83c789c0ce7994f752c919ad67ec58140488e7c0/src/glass08-mark.png",
+      "author": "userna9",
+      "homepage": "https://github.com/userna9/dsh-skin-qq2006/releases/tag/glass2008-1.1.0",
+      "repository": {
+        "url": "https://github.com/userna9/dsh-skin-qq2006"
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797825530,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/userna9/dsh-skin-qq2006",
+            "commit": "83c789c0ce7994f752c919ad67ec58140488e7c0"
+          }
+        }
+      ]
+    }
+  ]
+}
