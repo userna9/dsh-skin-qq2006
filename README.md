@@ -1,38 +1,35 @@
-# dsh-skin-qq2006
+# DSH 玻璃蓝 2008 · 天蓝版
 
-DSH Web 的 2006 年即时通讯风格主题。钢蓝渐变标题栏、青绿选中态、斜面按钮和米黄提示框使用原创配色与图形。
+采用 2008 年桌面即时通讯软件风格的 DeepSeek Harness Web 主题。浅色界面将天蓝高光集中在标题栏、工具栏与窄边框，会话列表、聊天记录和输入区保持白底。金边发送键、GLASS 08 标牌、耳机企鹅及 23 款彩色功能图标都是原创绘图。主题跟随 DSH 的浅色、深色和高对比度设置。
 
-![DSH Web 会话预览](docs/preview.png)
+配色取自参考截图中天蓝窗框和白底内容区的搭配。 [QQ2008 蓝色皮肤截图](https://image.woshipm.com/wp-files/2014/04/d9feace6b40129c8383babd8d6260cf42.jpg) · [2008 年聊天窗口评测](https://soft.zol.com.cn/107/1077507.html)
 
-## 安装本地包
+![DSH Web 中文界面预览](docs/preview.png)
 
-在主题压缩包所在目录执行，随后重启 DSH Web。使用其他 profile 时替换 `web`。
+## 安装
 
-```powershell
-dsh plugin --profile web add ./dsh-skin-qq2006-1.3.0.tgz
-dsh web
+如果正在使用其他皮肤，请先在 DSH 插件页停用旧皮肤。打开 DSH Web 的「插件」，点「添加插件」，将以下地址粘贴到包名或地址输入框。
+
+```text
+https://raw.githubusercontent.com/userna9/dsh-skin-qq2006/glass2008-v1.1.0/dist/dsh-skin-glass2008-1.1.0.tgz
 ```
 
-也可以在源码目录执行 `npm run build` 后用 `dsh plugin --profile web add .` 安装。主题加载后自动生效，明暗配色跟随 DSH 的「浅色 / 深色 / 跟随系统」设置。
-
-## 实测环境
-
-DSH Web `0.3.0-rc.4`，Windows 和 Chrome。桌面（1440 × 900）及窄屏（390 × 844）均检查了主要控件的尺寸和点击位置、会话标签及命令面板。发送和停止使用本地模拟模型验证。
-
-## 卸载
+也可以在 PowerShell 中安装。
 
 ```powershell
-dsh plugin --profile web remove dsh-skin-qq2006
+dsh plugin --profile web add "https://raw.githubusercontent.com/userna9/dsh-skin-qq2006/glass2008-v1.1.0/dist/dsh-skin-glass2008-1.1.0.tgz"
 ```
 
-插件停用时会清理样式；重启 DSH Web 后也会恢复原有外观。
+安装后刷新 DSH Web 页面。安装命令也可将本主题从 1.0.0 升级至 1.1.0。可使用 `dsh plugin --profile web remove dsh-skin-glass2008` 卸载。 [下载 v1.1.0 安装包](dist/dsh-skin-glass2008-1.1.0.tgz)
+
+## 兼容性
+
+在 Windows、Chrome 和 DSH Web `0.3.0-rc.4` 上，以 1440 × 900 和 390 × 844 分辨率对比换肤前后的控件尺寸、位置及点击命中点。实测会话面板、命令菜单、附件、模型菜单和设置。发送和停止通过本地模拟模型验证。
+
+![390 像素宽的 DSH Web 界面与命令菜单](docs/preview-mobile.png)
 
 ## 开发
 
-修改 `src/skin.css` 后运行 `npm run build`，将 CSS 和原创图标编入 `lib/client.js`。构建无需第三方依赖，提交源码时一并提交生成的浏览器入口。
+`npm run build` 将 `src/skin.css` 和原创绘图打包到 `lib/client.js`。彩色图标按 DSH 的 `data-icon` 产品图标标识绑定，图标资源可用后才切换。高对比度模式继续使用原生图标。禁用插件时会清理样式。
 
-插件使用 DSH 的 Cordis 浏览器入口，启用时添加一个作用域标记和一张样式表。会话栏、侧栏和输入区优先使用宿主的 DOM 标记定位，少数装饰细节使用限定容器的 CSS Modules 后缀。视觉规则保留原有尺寸、滚动和层级。发送、停止、重试和发送中的图标均由 DSH 绘制。键盘焦点、字体偏好和高对比度模式也由 DSH 管理。
-
-## 许可证
-
-MIT。本项目是独立主题，与腾讯无关联。
+采用 MIT 许可。本项目与腾讯无关联。

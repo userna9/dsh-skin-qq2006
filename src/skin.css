@@ -1,202 +1,330 @@
-/* Paint the host's existing surfaces. Geometry, scrolling, visibility,
-   focus rings, and interactive content are owned by DSH. */
+/* DSH owns every hit target and layout measurement. Match host hooks first;
+   the scoped CSS Modules suffixes keep painting tied to the intended surface. */
 @media (forced-colors: none) {
-  html[data-qq2006] body {
-    --qq-paper: #f5fafc;
-    --qq-silver: #d7e7ee;
-    --qq-sheet: #fffefa;
-    --qq-steel: #a0b9c8;
-    --qq-ink: #18384a;
-    --qq-muted: #486476;
-    --qq-teal: #12655d;
-    --qq-selected: #cbe8e3;
-    --qq-highlight: #fff;
-    --qq-chrome: linear-gradient(#eafbff, #b9dced 48%, #88bbd4 49%, #bbdceb);
-    --qq-toolbar: linear-gradient(#f2f9fc, #dae8ef);
-    --qq-button: linear-gradient(#fff, #e8f4f8 49%, #cedfe9 50%, #e0edf2);
-    --qq-button-hover: linear-gradient(#fff, #eff9f9 49%, #c0e4dd 50%, #d9eee9);
-    --qq-button-pressed: linear-gradient(#a1cec4, #d0e8e3);
-    --qq-primary: linear-gradient(#fff7d6, #f1d58b 49%, #dfb352 50%, #f4db9c);
-    --qq-primary-hover: linear-gradient(#fffbe7, #ffebae 49%, #ebc46a 50%, #f8e2a6);
-    --qq-primary-pressed: linear-gradient(#d3a64d, #f2db9c);
-    --qq-primary-ink: #49330c;
-    --qq-primary-edge: #a87d33;
-    --qq-tooltip: #fff4ce;
-    --qq-tooltip-ink: #44330d;
-    --qq-badge: url("__BADGE__");
+  html[data-glass2008] body {
+    --lg-paper: #ffffff;
+    --lg-base: #f4f9fe;
+    --lg-wash: #deeffd;
+    --lg-sidebar: var(--lg-paper);
+    --lg-ink: #153b60;
+    --lg-muted: #365a76;
+    --lg-line: #729fc4;
+    --lg-highlight: #fcfeff;
+    --lg-accent: #15598e;
+    --lg-selected: #d0eafd;
+    --lg-frame:
+      linear-gradient(153deg, transparent 55%, #f1faff58 56%, transparent 76%),
+      linear-gradient(#f0faff 0%, #caeaff 12%, #a3d9fa 39%, #7ac3f4 40%, #b0dffb 100%);
+    --lg-frame-side:
+      linear-gradient(90deg, #b6dff9 0 2px, var(--lg-sidebar) 4px calc(100% - 4px), #a6d3f3 calc(100% - 2px));
+    --lg-shelf: linear-gradient(#f3fbff, #d8efff 48%, #b7dcf8 49%, #d5ecfc);
+    --lg-press: linear-gradient(#fafdff, #d4edff 45%, #b5d9f7 46%, #cce8ff);
+    --lg-press-hover: linear-gradient(#fff, #edf8ff 45%, #c1e2fa 46%, #e3f5ff);
+    --lg-press-down: linear-gradient(#94c4e9, #dceffc);
+    --lg-canvas:
+      radial-gradient(ellipse at 55% 50%, #fff 22%, transparent 78%),
+      linear-gradient(140deg, #eef7ff, #fafdff 57%, #eaf4ff);
+    --lg-send: linear-gradient(#f6fdff, #dbf0ff 46%, #a4d3f5 47%, #d7efff);
+    --lg-send-hover: linear-gradient(#fff, #ecf8ff 46%, #b9e0fd 47%, #e8f8ff);
+    --lg-send-edge: #b38228;
+    --lg-send-ink: #174775;
+    --lg-stop: linear-gradient(#fff6ee, #ffe1cb 49%, #eeae91 50%, #ffe0ce);
+    --lg-stop-edge: #ac513c;
+    --lg-stop-ink: #743019;
+    --lg-tip: #fff5cf;
+    --lg-tip-ink: #463910;
+    --lg-green: #226049;
+    --lg-orchid: #674686;
+    --lg-amber: #75460e;
+    --lg-icon-blue: linear-gradient(#f4fbff, #b9dcf6 55%, #a1cbef);
+    --lg-icon-green: linear-gradient(#f4ffe1, #d1ebb1 55%, #9fcb8c);
+    --lg-icon-orchid: linear-gradient(#fbf4ff, #ebd9fc 55%, #c8aee6);
+    --lg-icon-amber: linear-gradient(#fff9df, #f7deac 55%, #eac17d);
+    --lg-penguin: url("__PENGUIN__");
+    --lg-tool-case: url("__TOOL_CASE__");
+    --lg-nameplate: url("__NAMEPLATE__");
 
-    --dsw-alias-bg-base: var(--qq-paper);
-    --dsw-alias-bg-layer-1: var(--qq-sheet);
-    --dsw-alias-bg-layer-2: var(--qq-paper);
-    --dsw-alias-bg-layer-3: var(--qq-silver);
-    --dsw-alias-border-l1: color-mix(in srgb, var(--qq-steel) 45%, transparent);
-    --dsw-alias-border-l2: color-mix(in srgb, var(--qq-steel) 75%, transparent);
-    --dsw-alias-border-l3: var(--qq-steel);
-    --dsw-alias-label-primary: var(--qq-ink);
-    --dsw-alias-label-secondary: var(--qq-muted);
-    --dsw-alias-label-tertiary: var(--qq-muted);
-    --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--qq-steel) 22%, transparent);
-    --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--qq-steel) 37%, transparent);
-    --dsw-alias-interactive-bg-hover-solid: var(--qq-silver);
-    --dsw-alias-scrollbar-bg-l1: var(--qq-steel);
-    --dsw-alias-scrollbar-bg-l2: var(--qq-steel);
-    --dsw-alias-scrollbar-hover-l1: var(--qq-muted);
-    --dsw-alias-scrollbar-hover-l2: var(--qq-muted);
-    --dsw-alias-state-business-primary: var(--qq-teal);
-    --dsw-alias-tooltip-bg: var(--qq-tooltip);
-    --dsw-alias-tooltip-label: var(--qq-tooltip-ink);
-    --dsw-specific-sidebar-fill: var(--qq-silver);
-    --dsw-specific-sidebar-nav-item-active-accent: var(--qq-selected);
-    --dsw-specific-sidebar-nav-item-active: var(--qq-selected);
-    --dsw-specific-input-major: var(--qq-sheet);
+    --dsw-alias-bg-base: var(--lg-base);
+    --dsw-alias-bg-layer-1: var(--lg-paper);
+    --dsw-alias-bg-layer-2: var(--lg-base);
+    --dsw-alias-bg-layer-3: var(--lg-wash);
+    --dsw-alias-border-l1: color-mix(in srgb, var(--lg-line) 28%, transparent);
+    --dsw-alias-border-l2: color-mix(in srgb, var(--lg-line) 62%, transparent);
+    --dsw-alias-border-l3: var(--lg-line);
+    --dsw-alias-label-primary: var(--lg-ink);
+    --dsw-alias-label-secondary: var(--lg-muted);
+    --dsw-alias-label-tertiary: var(--lg-muted);
+    --dsw-alias-state-business-primary: var(--lg-accent);
+    --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--lg-line) 17%, transparent);
+    --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--lg-line) 28%, transparent);
+    --dsw-alias-interactive-bg-hover-solid: var(--lg-wash);
+    --dsw-alias-scrollbar-bg-l1: var(--lg-line);
+    --dsw-alias-scrollbar-bg-l2: var(--lg-line);
+    --dsw-alias-scrollbar-hover-l1: var(--lg-accent);
+    --dsw-alias-scrollbar-hover-l2: var(--lg-accent);
+    --dsw-menu-surface-fill: color-mix(in srgb, var(--lg-paper) 97%, transparent);
+    --dsw-alias-menu-group-header-fill: var(--lg-wash);
+    --dsw-alias-tooltip-bg: var(--lg-tip);
+    --dsw-alias-tooltip-label: var(--lg-tip-ink);
+    --dsw-specific-sidebar-fill: var(--lg-sidebar);
+    --dsw-specific-sidebar-nav-item-active-accent: var(--lg-selected);
+    --dsw-specific-sidebar-nav-item-active: var(--lg-selected);
+    --dsw-specific-input-major: var(--lg-paper);
   }
 
-  html[data-qq2006] body[data-ds-dark-theme] {
-    --qq-paper: #172831;
-    --qq-silver: #243a47;
-    --qq-sheet: #1f323e;
-    --qq-steel: #557885;
-    --qq-ink: #e6f2f6;
-    --qq-muted: #b7cbd2;
-    --qq-teal: #79d9c8;
-    --qq-selected: #294c4d;
-    --qq-highlight: #7796a3;
-    --qq-chrome: linear-gradient(#456777, #324f60 48%, #264655 49%, #304f5c);
-    --qq-toolbar: linear-gradient(#2e4a59, #213946);
-    --qq-button: linear-gradient(#425e6d, #355565 49%, #2c4856 50%, #355360);
-    --qq-button-hover: linear-gradient(#4c6e78, #436772 49%, #2d555a 50%, #365d62);
-    --qq-button-pressed: linear-gradient(#254249, #3d636a);
-    --qq-tooltip: #dec988;
+  html[data-glass2008] body[data-ds-dark-theme] {
+    --lg-paper: #172f40;
+    --lg-base: #132535;
+    --lg-wash: #234559;
+    --lg-sidebar: #192f46;
+    --lg-ink: #eaf8ff;
+    --lg-muted: #bed6e3;
+    --lg-line: #598ca3;
+    --lg-highlight: #779fae;
+    --lg-accent: #88def1;
+    --lg-selected: #315c70;
+    --lg-frame:
+      linear-gradient(152deg, transparent 58%, #8bd0e228 59%, transparent 80%),
+      linear-gradient(#4e788e, #35586e 44%, #254b64 46%, #3a6879 100%);
+    --lg-frame-side:
+      linear-gradient(90deg, #365878 0 2px, var(--lg-sidebar) 4px calc(100% - 4px), #3e6485 calc(100% - 2px));
+    --lg-shelf: linear-gradient(#385f74, #2d4b64 53%, #224256 55%, #34566c);
+    --lg-press: linear-gradient(#537d91, #3c6378 49%, #32546c 51%, #406b7f);
+    --lg-press-hover: linear-gradient(#5a8ca3, #497587 49%, #38667f 51%, #477b8d);
+    --lg-press-down: linear-gradient(#24445a, #497487);
+    --lg-canvas:
+      radial-gradient(ellipse at 78% 1%, #345f77 0%, transparent 62%),
+      linear-gradient(130deg, #253e5d, #172b41 65%, #214457);
   }
 
-  /* Shell and native title strip. The data hook distinguishes a conversation
-     header from headers in settings, review, and right-side panels. */
-  html[data-qq2006] header[data-window-drag]:has(> [data-conversation-header-leading]),
-  html[data-qq2006] [data-window-drag]:is([class$="_logoRow"], [class*="_logoRow "]) {
-    background-image: var(--qq-chrome);
-    box-shadow: inset 0 1px var(--qq-highlight), inset 0 -1px var(--qq-steel);
+  /* Title and navigation bands live on the existing chrome, including the
+     blank Conversation header and native drawer. */
+  html[data-glass2008] header[data-window-drag]:has(> [data-conversation-header-leading]),
+  html[data-glass2008] [data-window-drag]:is([class$="_logoRow"], [class*="_logoRow "]) {
+    background-image: var(--lg-frame);
+    box-shadow: inset 0 1px var(--lg-highlight), inset 0 -1px var(--lg-line);
   }
 
-  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "]):has([data-sidebar-toggle]) {
-    box-shadow: inset -1px 0 var(--qq-steel);
+  html[data-glass2008] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    :is([class$="_root"], [class*="_root "]):has(> [class$="_logoRow"]) {
+    background-image: var(--lg-frame-side);
+    box-shadow: inset -1px 0 var(--lg-line);
   }
 
-  html[data-qq2006] [data-sidebar-scrollport] [data-sidebar-workspace-header],
-  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "]) :is([class$="_footArea"], [class*="_footArea "]) {
-    background-image: var(--qq-toolbar);
-    box-shadow: inset 0 1px var(--qq-highlight), inset 0 -1px var(--qq-steel);
-  }
-
-  html[data-qq2006] [data-conversation-tabs] > [role="tab"] {
-    border-radius: 3px 3px 0 0;
-    background-image: var(--qq-toolbar);
-  }
-
-  html[data-qq2006] [data-conversation-tabs] > [role="tab"][aria-selected="true"] {
-    background-image: linear-gradient(var(--qq-sheet), var(--qq-selected));
-  }
-
-  html[data-qq2006] [data-sidebar-scrollport]
-    [role="treeitem"][aria-selected="true"]:is([class$="_sessionRow"], [class*="_sessionRow "]) {
-    background-image: linear-gradient(var(--qq-sheet), var(--qq-selected));
-    border-radius: 3px;
-  }
-
-  html[data-qq2006] [data-sidebar-scrollport]
-    [role="treeitem"][aria-selected="true"]:is([class$="_sessionRow"], [class*="_sessionRow "]):not(:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--qq-steel);
-  }
-
-  /* Paint the existing controls without masking icons or replacing their
-     labels. Focused controls retain whatever ring the host draws. */
-  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
-    button:is([class$="_newSession"], [class*="_newSession "]),
-  html[data-qq2006] [data-composer-card] button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]) {
-    border-radius: 3px;
-    background-image: var(--qq-button);
-  }
-
-  html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]) {
-    border-radius: 3px;
-    background-image: var(--qq-primary);
-    color: var(--qq-primary-ink);
-  }
-
-  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
-    button:is([class$="_newSession"], [class*="_newSession "]):not(:focus-visible),
-  html[data-qq2006] [data-composer-card]
-    button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):not(:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--qq-steel), inset 0 2px var(--qq-highlight);
-  }
-
-  html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):not(:focus-visible) {
-    box-shadow: inset 0 0 0 1px var(--qq-primary-edge), inset 0 2px #fff3c2;
-  }
-
-  @media (hover: hover) {
-    html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
-      button:is([class$="_newSession"], [class*="_newSession "]):hover:not(:disabled),
-    html[data-qq2006] [data-composer-card]
-      button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):hover:not(:disabled) {
-      background-image: var(--qq-button-hover);
-    }
-
-    html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):hover:not(:disabled) {
-      background-image: var(--qq-primary-hover);
-    }
-  }
-
-  html[data-qq2006] [data-composer-card]
-    button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "])[aria-expanded="true"]:not(:disabled),
-  html[data-qq2006] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
-    button:is([class$="_newSession"], [class*="_newSession "]):active:not(:disabled),
-  html[data-qq2006] [data-composer-card]
-    button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):active:not(:disabled) {
-    background-image: var(--qq-button-pressed);
-  }
-
-  html[data-qq2006] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):active:not(:disabled) {
-    background-image: var(--qq-primary-pressed);
-  }
-
-  /* The composer card keeps the host's own elevation and workspace outline.
-     The toolbar is paint only, so command menus can still extend outside it. */
-  html[data-qq2006] [data-composer-card] {
-    --dsw-radius-panel: 4px;
-  }
-
-  html[data-qq2006] [data-composer-card] > :is([class$="_row"], [class*="_row "]) {
-    background-image: var(--qq-toolbar);
-    box-shadow: inset 0 1px var(--qq-steel);
-    border-radius: 0 0 4px 4px;
-  }
-
-  html[data-qq2006] [data-composer-dock]:not(:empty) {
-    background-image: linear-gradient(transparent, var(--qq-silver));
-    box-shadow: inset 0 -1px var(--qq-steel);
-  }
-
-  html[data-qq2006] [data-phase="active"] :is([class$="_viewArea"], [class*="_viewArea "]) {
-    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l1);
-  }
-
-  html[data-qq2006] [data-phase="active"] :is([class$="_userRow"], [class*="_userRow "])
-    :is([class$="_bubble"], [class*="_bubble "]) {
-    border-radius: 4px;
-    background-image: var(--qq-toolbar);
-    box-shadow: inset 0 0 0 1px var(--qq-steel);
-  }
-
-  html[data-qq2006] :is([role="menu"], [role="listbox"], [role="tooltip"]) {
-    border-radius: 3px;
-  }
-
-  @media (min-width: 1050px) {
-    html[data-qq2006] [data-phase="hero"] :is([class$="_scrollBody"], [class*="_scrollBody "]) {
-      background-image: var(--qq-badge), linear-gradient(var(--qq-paper), var(--qq-silver));
-      background-position: right 18px bottom 18px, center;
-      background-size: 26px, cover;
+  @media (min-width: 1000px) and (min-height: 620px) {
+    html[data-glass2008] :not([data-sidebar-collapsed]) > :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+      :is([class$="_root"], [class*="_root "]):has(> [class$="_logoRow"]) {
+      background-image: var(--lg-nameplate), var(--lg-frame-side);
+      background-position: right 18px bottom 64px, center;
+      background-size: 112px 40px, cover;
       background-repeat: no-repeat;
     }
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport] :is([class$="_regionArea"], [class*="_regionArea "]) {
+    background-color: var(--lg-paper);
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport] :is([class$="_panelList"], [class*="_panelList "]) {
+    background-image: linear-gradient(var(--lg-wash), var(--lg-paper));
+    border-radius: 4px;
+    box-shadow: inset 0 1px var(--lg-highlight);
+  }
+
+  html[data-glass2008] [data-sidebar-workspace-header],
+  html[data-glass2008] :is([class$="_sidebarCol"], [class*="_sidebarCol "]) :is([class$="_footArea"], [class*="_footArea "]) {
+    background-image: var(--lg-shelf);
+    border-radius: 4px;
+    box-shadow: inset 0 1px var(--lg-highlight), inset 0 -1px var(--lg-line);
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport]
+    [role="treeitem"][aria-selected="true"]:is([class$="_sessionRow"], [class*="_sessionRow "]) {
+    background-image: linear-gradient(var(--lg-paper), var(--lg-selected));
+    border-radius: 3px;
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport]
+    [role="treeitem"][aria-selected="true"]:is([class$="_sessionRow"], [class*="_sessionRow "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--lg-line);
+  }
+
+  /* Only the decorative DSH artwork changes; the existing brand button and
+     its accessible name remain in place. */
+  html[data-glass2008] :is([class$="_brandMark"], [class*="_brandMark "], [class$="_railMark"], [class*="_railMark "]),
+  html[data-glass2008] [data-phase="hero"] :is([class$="_fishHitbox"], [class*="_fishHitbox "]) {
+    background: var(--lg-penguin) center / contain no-repeat;
+    image-rendering: pixelated;
+  }
+
+  html[data-glass2008] :is([class$="_brandMark"], [class*="_brandMark "], [class$="_railMark"], [class*="_railMark "]) svg,
+  html[data-glass2008] [data-phase="hero"] :is([class$="_fishHitbox"], [class*="_fishHitbox "]) svg {
+    opacity: 0;
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport] :is([class$="_panelGlyph"], [class*="_panelGlyph "]) {
+    border-radius: 4px;
+    color: #255b78;
+    background-image: var(--lg-icon-blue);
+    box-shadow: inset 0 1px #ffffffca, inset 0 0 0 1px #36648150;
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport] :is([class$="_panelEntry"], [class*="_panelEntry "]):nth-child(3n+1)
+    :is([class$="_panelGlyph"], [class*="_panelGlyph "]) {
+    color: var(--lg-orchid);
+    background-image: var(--lg-icon-orchid);
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport] :is([class$="_panelEntry"], [class*="_panelEntry "]):nth-child(3n+2)
+    :is([class$="_panelGlyph"], [class*="_panelGlyph "]) {
+    color: var(--lg-green);
+    background-image: var(--lg-icon-green);
+  }
+
+  html[data-glass2008] [data-sidebar-scrollport] button[aria-haspopup="menu"]:is([class$="_panelRow"], [class*="_panelRow "])
+    :is([class$="_panelGlyph"], [class*="_panelGlyph "]) {
+    color: var(--lg-amber);
+    background-image: var(--lg-icon-amber);
+  }
+
+  html[data-glass2008] [data-sidebar-workspace-header] button svg {
+    color: var(--lg-accent);
+  }
+
+  html[data-glass2008] [data-conversation-tabs] > [role="tab"] {
+    border-radius: 5px 5px 0 0;
+    background-image: var(--lg-shelf);
+  }
+
+  html[data-glass2008] [data-conversation-tabs] > [role="tab"][aria-selected="true"] {
+    background-image: linear-gradient(var(--lg-paper), var(--lg-selected));
+  }
+
+  html[data-glass2008] [data-conversation-tabs] > [role="tab"]:not(:focus-visible) {
+    box-shadow: inset 0 1px var(--lg-highlight), inset 1px 0 var(--dsw-alias-border-l2),
+      inset -1px 0 var(--dsw-alias-border-l2);
+  }
+
+  html[data-glass2008] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]) {
+    border-radius: 5px;
+    background-image: var(--lg-press);
+  }
+
+  html[data-glass2008] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]):hover:not(:disabled) {
+    background-image: var(--lg-press-hover);
+  }
+
+  html[data-glass2008] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]):active:not(:disabled) {
+    background-image: var(--lg-press-down);
+  }
+
+  html[data-glass2008] :is([class$="_sidebarCol"], [class*="_sidebarCol "])
+    button:is([class$="_newSession"], [class*="_newSession "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--lg-line), inset 0 2px var(--lg-highlight);
+  }
+
+  html[data-glass2008] [data-phase="hero"] :is([class$="_scrollBody"], [class*="_scrollBody "]) {
+    background-image: var(--lg-canvas);
+  }
+
+  html[data-glass2008] [data-phase="active"] :is([class$="_viewArea"], [class*="_viewArea "]) {
+    background-color: var(--lg-paper);
+    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
+  }
+
+  html[data-glass2008] [data-phase="active"] :is([class$="_userRow"], [class*="_userRow "])
+    :is([class$="_bubble"], [class*="_bubble "]) {
+    border-radius: 5px;
+    background-color: var(--lg-paper);
+    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2), inset 3px 0 var(--lg-selected);
+  }
+
+  /* Real composer actions keep their own glyphs, dimensions and disabled
+     styling. The asset decorates the native plus rather than covering it. */
+  html[data-glass2008] [data-composer-card] {
+    --dsw-radius-panel: 5px;
+    --dsw-elevation-stroke-color: var(--lg-line);
+  }
+
+  html[data-glass2008] [data-composer-card]:is([class$="_cardWorkspaceTrigger"], [class*="_cardWorkspaceTrigger "]) {
+    --dsw-elevation-stroke-color: transparent;
+  }
+
+  html[data-glass2008] [data-composer-card] > :is([class$="_row"], [class*="_row "]) {
+    border-radius: 0 0 5px 5px;
+    background-image: var(--lg-shelf);
+    box-shadow: inset 0 1px var(--lg-line);
+  }
+
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="menu"]:has(> [data-icon^="dsw-icon-data-outline-"]),
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="menu"]:has(> span[class$="_triggerIcon"]) {
+    border-radius: 4px;
+    background-image: var(--lg-press);
+  }
+
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="menu"]:has(> [data-icon^="dsw-icon-data-outline-"]):not(:focus-visible),
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="menu"]:has(> span[class$="_triggerIcon"]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2);
+  }
+
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]) {
+    border-radius: 4px;
+    background-image: var(--lg-tool-case), var(--lg-press);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 24px, cover;
+    color: var(--lg-green);
+  }
+
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):hover:not(:disabled) {
+    background-image: var(--lg-tool-case), var(--lg-press-hover);
+  }
+
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "])[aria-expanded="true"] {
+    background-image: var(--lg-tool-case), var(--lg-press-down);
+  }
+
+  html[data-glass2008] [data-composer-card] button[aria-haspopup="listbox"]:is([class$="_add"], [class*="_add "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--lg-line), inset 0 2px var(--lg-highlight);
+  }
+
+  html[data-glass2008] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]) {
+    --lg-action-edge: var(--lg-send-edge);
+    --lg-action-fill: var(--lg-send);
+    --lg-action-hover: var(--lg-send-hover);
+    --lg-action-ink: var(--lg-send-ink);
+    border-radius: 5px;
+    background-image: var(--lg-action-fill);
+    color: var(--lg-action-ink);
+  }
+
+  html[data-glass2008] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):has(> svg > rect) {
+    --lg-action-edge: var(--lg-stop-edge);
+    --lg-action-fill: var(--lg-stop);
+    --lg-action-hover: var(--lg-stop);
+    --lg-action-ink: var(--lg-stop-ink);
+  }
+
+  html[data-glass2008] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):hover:not(:disabled) {
+    background-image: var(--lg-action-hover);
+  }
+
+  html[data-glass2008] [data-composer-card] button:is([class$="_primary"], [class*="_primary "]):not(:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--lg-action-edge), inset 0 2px #fff6dc;
+  }
+
+  html[data-glass2008] [data-composer-dock]:not(:empty) {
+    background-image: var(--lg-shelf);
+    border-radius: 4px;
+    box-shadow: inset 0 -1px var(--lg-line);
+  }
+
+  html[data-glass2008] :is([role="menu"], [role="listbox"], [role="tooltip"]) {
+    border-radius: 4px;
   }
 }

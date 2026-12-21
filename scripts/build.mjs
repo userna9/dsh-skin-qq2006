@@ -1,40 +1,45 @@
-/**
- * Inline the skin stylesheet and its badge in the DSH client entry.
- *
- *   node scripts/build.mjs
- *
- * No dependencies, no bundler — the DSH Web UI loads a plain ES module, so the
- * only job here is moving the stylesheet into the module as one string.
- */
-import { readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const read = (p) => readFile(resolve(root, p), "utf8");
-
-const [css, badge, template] = await Promise.all([
-  read("src/skin.css"),
-  read("src/badge.svg"),
-  read("src/client.template.js"),
+const read = (name, encoding) => readFile(new URL(name, import.meta.url), encoding);
+const [stylesheet, entry, penguin, toolCase, nameplate, iconFiles] = await Promise.all([
+  read("../src/skin.css", "utf8"),
+  read("../src/client.template.js", "utf8"),
+  read("../src/penguin.png"),
+  read("../src/tool-case.png"),
+  read("../src/glass08-mark.png"),
+  readdir(new URL("../src/icons/", import.meta.url)),
 ]);
 
-if (!css.includes("__BADGE__") || !template.includes("__CSS__")) {
-  throw new Error("Missing skin build placeholder");
+const pngUrl = png => "data:image/png;base64," + png.toString("base64");
+const assets = { __PENGUIN__: penguin, __TOOL_CASE__: toolCase, __NAMEPLATE__: nameplate };
+let css = stylesheet;
+for (const [placeholder, png] of Object.entries(assets)) {
+  if (!css.includes(placeholder)) throw new Error("Missing skin asset reference: " + placeholder);
+  css = css.replaceAll(placeholder, pngUrl(png));
 }
 
-const badgeUrl = "data:image/svg+xml;base64," + Buffer.from(badge.trim()).toString("base64");
-const skin = css.replaceAll("__BADGE__", badgeUrl);
+const icons = await Promise.all(iconFiles.sort().map(async file => {
+  if (!/^[a-z0-9-]+\.png$/.test(file)) throw new Error("Invalid product icon file: " + file);
+  return {
+    selector: `svg[data-icon^="dsw-icon-${file.slice(0, -4)}-"]:has(> use)`,
+    url: pngUrl(await read("../src/icons/" + file)),
+  };
+}));
+if (icons.length === 0) throw new Error("No product icons to bundle");
 
-const output = template.replace("__CSS__", () => JSON.stringify(skin));
+const themedIcons = `html[data-glass2008] :is(${icons.map(icon => icon.selector).join(", ")})`;
+const iconCss = `@media (forced-colors: none) {
+  ${themedIcons} { background: var(--lg-product-icon) center / contain no-repeat; }
+  ${themedIcons} > use { opacity: 0; }
+  ${icons.map(({ selector, url }) =>
+    `html[data-glass2008] ${selector} { --lg-product-icon: url("${url}"); }`).join("\n  ")}
+}`;
 
-if (/__CSS__|__BADGE__/.test(output)) {
-  throw new Error("template placeholders were not fully replaced");
+if (!entry.includes("__CSS__") || !entry.includes("__ICON_CSS__")) {
+  throw new Error("Missing stylesheet placeholder");
 }
-
-await writeFile(resolve(root, "lib/client.js"), output, "utf8");
-
-const bytes = Buffer.byteLength(output);
-console.log(
-  `lib/client.js written (${(bytes / 1024).toFixed(1)} kB, css ${(skin.length / 1024).toFixed(1)} kB)`,
-);
+const output = entry
+  .replace("__CSS__", () => JSON.stringify(css))
+  .replace("__ICON_CSS__", () => JSON.stringify(iconCss));
+await writeFile(new URL("../lib/client.js", import.meta.url), output);
+console.log("Built dsh-skin-glass2008 client");

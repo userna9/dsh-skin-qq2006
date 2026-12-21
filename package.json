@@ -1,7 +1,7 @@
 {
-  "name": "dsh-skin-qq2006",
-  "version": "1.3.0",
-  "description": "A 2006-era messenger skin for DSH Web with steel-blue chrome and bevelled controls.",
+  "name": "dsh-skin-glass2008",
+  "version": "1.1.0",
+  "description": "A late-2000s sky-blue messenger skin for DeepSeek Harness Web.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -9,38 +9,11 @@
     "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
-  "files": [
-    "lib",
-    "src",
-    "scripts/build.mjs",
-    "docs/preview.png",
-    "cordis.patch.yml",
-    "README.md",
-    "LICENSE"
-  ],
+  "files": ["lib", "src", "scripts/build.mjs", "docs/preview.png", "README.md", "LICENSE", "cordis.patch.yml"],
   "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    },
-    "client": {
-      "platform": "web",
-      "immediately": true
-    }
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true }
   },
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "dsh-skin",
-    "theme",
-    "skin",
-    "qq",
-    "qq2006",
-    "retro"
-  ],
-  "scripts": {
-    "build": "node scripts/build.mjs"
-  },
-  "engines": {
-    "node": ">=20"
-  }
+  "scripts": { "build": "node scripts/build.mjs" },
+  "engines": { "node": ">=20" }
 }
